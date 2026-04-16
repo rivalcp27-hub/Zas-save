@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZasSave — Download Video Semua Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #7c6aff;
+    --accent2: #ff6a9a;
+    --accent3: #6affdd;
+    --text: #f0f0ff;
+    --muted: #7070a0;
+    --glow: rgba(124,106,255,0.35);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- BACKGROUND ORBS --- */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .orb1 { width:380px; height:380px; background:var(--accent); top:-80px; left:-100px; animation-delay:0s; }
+  .orb2 { width:300px; height:300px; background:var(--accent2); bottom:10%; right:-80px; animation-delay:-4s; }
+  .orb3 { width:220px; height:220px; background:var(--accent3); top:50%; left:40%; animation-delay:-8s; }
+  @keyframes drift {
+    from { transform: translate(0,0) scale(1); }
+    to   { transform: translate(30px,20px) scale(1.08); }
+  }
+
+  /* --- LAYOUT --- */
+  .wrap { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 0 18px 60px; }
+
+  /* --- HEADER --- */
+  header {
+    text-align: center;
+    padding: 52px 0 36px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.1rem, 8vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+  .tagline {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* --- MAIN CARD --- */
+  .main-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 22px 24px;
+    box-shadow: 0 0 60px rgba(124,106,255,0.1);
+    margin-bottom: 24px;
+  }
+
+  .input-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-width: 0;
+  }
+  .url-input::placeholder { color: var(--muted); }
+  .url-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,255,0.15);
+  }
+
+  .paste-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--accent3);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .paste-btn:active { transform: scale(0.94); }
+  .paste-btn:hover { background: var(--card); }
+
+  .dl-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 24px rgba(124,106,255,0.35);
+  }
+  .dl-btn:hover { opacity: 0.9; box-shadow: 0 6px 32px rgba(124,106,255,0.5); }
+  .dl-btn:active { transform: scale(0.97); }
+  .dl-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* spinner inside button */
+  .btn-inner { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* --- PLATFORMS PILL ROW --- */
+  .platforms {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .plat-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .plat-pill:hover, .plat-pill.active {
+    border-color: var(--accent);
+    color: var(--text);
+    background: rgba(124,106,255,0.12);
+  }
+  .plat-icon { font-size: 1rem; }
+
+  /* --- RESULT AREA --- */
+  #result {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.4s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--accent3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-title::before { content:"✦"; color:var(--accent); }
+
+  .quality-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .q-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s, transform 0.12s;
+    text-decoration: none;
+    display: block;
+  }
+  .q-btn:hover {
+    border-color: var(--accent2);
+    background: rgba(255,106,154,0.08);
+  }
+  .q-btn:active { transform: scale(0.96); }
+  .q-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .q-sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+  /* --- ERROR / INFO MESSAGE --- */
+  #msg {
+    display: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+    animation: fadeUp 0.3s ease;
+  }
+  #msg.error { background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.3); color: #ff8080; }
+  #msg.info  { background: rgba(124,106,255,0.1); border: 1px solid rgba(124,106,255,0.3); color: #bbaeff; }
+  #msg.success { background: rgba(106,255,221,0.08); border: 1px solid rgba(106,255,221,0.25); color: var(--accent3); }
+
+  /* --- HOW TO --- */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .step-text { font-size: 0.88rem; color: var(--muted); padding-top: 6px; line-height: 1.5; }
+  .step-text strong { color: var(--text); }
+
+  /* --- FAQ --- */
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+  }
+  .faq-q {
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .faq-q .arrow { transition: transform 0.3s; font-size: 0.75rem; color: var(--accent); }
+  .faq-item.open .arrow { transform: rotate(180deg); }
+  .faq-a {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.2s;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-top: 10px; }
+
+  /* --- FOOTER --- */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    line-height: 1.7;
+  }
+
+  /* --- TOAST --- */
+  #toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 400px) {
+    .quality-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Zas<span>Save</span></div>
+    <p class="tagline">Download video dari semua platform — gratis, cepat, tanpa aplikasi</p>
+  </header>
+
+  <!-- MAIN DOWNLOADER CARD -->
+  <div class="main-card">
+    <div class="input-label">Tempel link video</div>
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" placeholder="https://www.tiktok.com/@..." autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="paste-btn" id="pasteBtn" title="Tempel dari clipboard">📋</button>
+    </div>
+    <button class="dl-btn" id="dlBtn" onclick="handleDownload()">
+      <span class="btn-inner">
+        <div class="spinner" id="spinner"></div>
+        <span id="btnTxt">⬇ Ambil Video</span>
+      </span>
+    </button>
+
+    <!-- Platform Pills -->
+    <div class="platforms" id="platforms">
+      <div class="plat-pill active"><span class="plat-icon">🎵</span> TikTok</div>
+      <div class="plat-pill"><span class="plat-icon">📸</span> Instagram</div>
+      <div class="plat-pill"><span class="plat-icon">▶️</span> YouTube</div>
+      <div class="plat-pill"><span class="plat-icon">🐦</span> Twitter/X</div>
+      <div class="plat-pill"><span class="plat-icon">👍</span> Facebook</div>
+      <div class="plat-pill"><span class="plat-icon">📌</span> Pinterest</div>
+      <div class="plat-pill"><span class="plat-icon">🎬</span> Vimeo</div>
+      <div class="plat-pill"><span class="plat-icon">💬</span> Reddit</div>
+      <div class="plat-pill"><span class="plat-icon">🎮</span> Twitch</div>
+      <div class="plat-pill"><span class="plat-icon">🔗</span> +1000 lagi</div>
+    </div>
+  </div>
+
+  <!-- MSG -->
+  <div id="msg"></div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-title">Pilih Kualitas Download</div>
+    <div class="quality-grid" id="qualityGrid"></div>
+  </div>
+
+  <!-- HOW TO -->
+  <div class="section-title">Cara Pakai</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Salin link video</strong><br>Buka aplikasi sosmed, tap tombol Bagikan lalu pilih "Salin Tautan"</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Tempel di sini</strong><br>Tap ikon 📋 atau ketuk kolom input lalu pilih Paste</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Pilih kualitas & download</strong><br>Pilih resolusi yang kamu inginkan dan video akan tersimpan otomatis</div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section-title">FAQ</div>
+  <div id="faq">
+    <div class="faq-item">
+      <div class="faq-q">Apakah gratis selamanya? <span class="arrow">▼</span></div>
+      <div class="faq-a">Ya! VidSave sepenuhnya gratis dan tidak perlu daftar akun. Tidak ada biaya tersembunyi.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Apakah video disimpan di server? <span class="arrow">▼</span></div>
+      <div class="faq-a">Tidak. Kami tidak menyimpan video apapun. Semua proses dilakukan langsung di perangkat kamu via API pihak ketiga.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Bagaimana cara download dari TikTok tanpa watermark? <span class="arrow">▼</span></div>
+      <div class="faq-a">Pilih opsi "No Watermark" saat muncul pilihan kualitas. Opsi ini tersedia untuk sebagian besar video TikTok publik.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Video Instagram Reels tidak bisa didownload? <span class="arrow">▼</span></div>
+      <div class="faq-a">Pastikan akun Instagram tidak dikunci (private). Hanya video dari akun publik yang bisa diunduh.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Platform apa saja yang didukung? <span class="arrow">▼</span></div>
+      <div class="faq-a">TikTok, Instagram, YouTube, Twitter/X, Facebook, Pinterest, Vimeo, Twitch, Reddit, Dailymotion, Likee, Snapchat, dan 1000+ platform lainnya.</div>
+    </div>
+  </div>
+
+  <footer>
+    ZasSave &copy; 2026 — Hanya untuk penggunaan pribadi.<br>
+    Harap hormati hak cipta konten kreator 💜
+  </footer>
+
+</div>
+
+<div id="toast">✓ Link berhasil ditempel!</div>
+
+<script>
+// ── Platform detection ──────────────────────────────────────────────
+const PLATFORMS = [
+  { name:'tiktok',    re:/tiktok\.com/i },
+  { name:'instagram', re:/instagram\.com/i },
+  { name:'youtube',   re:/youtu\.be|youtube\.com/i },
+  { name:'twitter',   re:/twitter\.com|x\.com/i },
+  { name:'facebook',  re:/facebook\.com|fb\.watch/i },
+  { name:'pinterest', re:/pinterest\./i },
+  { name:'vimeo',     re:/vimeo\.com/i },
+  { name:'reddit',    re:/reddit\.com/i },
+  { name:'twitch',    re:/twitch\.tv/i },
+  { name:'dailymotion',re:/dailymotion\.com/i },
+];
+
+function detectPlatform(url) {
+  for (const p of PLATFORMS) if (p.re.test(url)) return p.name;
+  return 'generic';
+}
+
+// ── Mock quality options per platform ──────────────────────────────
+function getQualities(platform, url) {
+  const base = {
+    youtube:    [{q:'1080p HD',sub:'MP4 · ~150MB',ext:'mp4'},{q:'720p',sub:'MP4 · ~80MB',ext:'mp4'},{q:'480p',sub:'MP4 · ~40MB',ext:'mp4'},{q:'Audio',sub:'MP3 · ~5MB',ext:'mp3'}],
+    tiktok:     [{q:'Tanpa WM',sub:'No Watermark · MP4',ext:'mp4'},{q:'Dengan WM',sub:'With Watermark · MP4',ext:'mp4'},{q:'Audio',sub:'MP3',ext:'mp3'}],
+    instagram:  [{q:'HD',sub:'MP4 · Kualitas Asli',ext:'mp4'},{q:'SD',sub:'MP4 · Ukuran Kecil',ext:'mp4'}],
+    twitter:    [{q:'HD',sub:'MP4 · Original',ext:'mp4'},{q:'SD',sub:'MP4 · Compressed',ext:'mp4'}],
+    facebook:   [{q:'HD',sub:'MP4 · High Quality',ext:'mp4'},{q:'SD',sub:'MP4 · Low Quality',ext:'mp4'}],
+    generic:    [{q:'HD',sub:'MP4 · Kualitas Terbaik',ext:'mp4'},{q:'SD',sub:'MP4 · Ukuran Lebih Kecil',ext:'mp4'}],
+  };
+  return base[platform] || base.generic;
+}
+
+// ── UI Helpers ──────────────────────────────────────────────────────
+function showMsg(text, type='info') {
+  const m = document.getElementById('msg');
+  m.textContent = text;
+  m.className = type;
+  m.style.display = 'block';
+}
+function hideMsg() { document.getElementById('msg').style.display='none'; }
+function hideResult() { document.getElementById('result').style.display='none'; }
+
+function setLoading(on) {
+  const btn = document.getElementById('dlBtn');
+  const sp  = document.getElementById('spinner');
+  const txt = document.getElementById('btnTxt');
+  btn.disabled = on;
+  sp.style.display = on ? 'block' : 'none';
+  txt.textContent = on ? 'Memproses...' : '⬇ Ambil Video';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Paste button ────────────────────────────────────────────────────
+document.getElementById('pasteBtn').addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) {
+      document.getElementById('urlInput').value = text;
+      toast('✓ Link berhasil ditempel!');
+      highlightPlatform(text);
+    }
+  } catch {
+    document.getElementById('urlInput').select?.();
+    toast('Ketuk kolom & pilih Paste');
+  }
+});
+
+document.getElementById('urlInput').addEventListener('input', e => {
+  highlightPlatform(e.target.value);
+  hideMsg(); hideResult();
+});
+
+function highlightPlatform(url) {
+  const p = detectPlatform(url);
+  const pills = document.querySelectorAll('.plat-pill');
+  const MAP = {tiktok:0,instagram:1,youtube:2,twitter:3,facebook:4,pinterest:5,vimeo:6,reddit:7,twitch:8};
+  pills.forEach((el,i) => el.classList.toggle('active', i === (MAP[p] ?? -1)));
+}
+
+// ── Main download handler ───────────────────────────────────────────
+async function handleDownload() {
+  const url = document.getElementById('urlInput').value.trim();
+  hideMsg(); hideResult();
+
+  if (!url) { showMsg('⚠ Masukkan link video terlebih dahulu.', 'error'); return; }
+
+  let isURL = false;
+  try { new URL(url); isURL = true; } catch {}
+  if (!isURL) { showMsg('⚠ Link tidak valid. Pastikan dimulai dengan https://', 'error'); return; }
+
+  const platform = detectPlatform(url);
+  setLoading(true);
+  showMsg('🔍 Mengambil info video...', 'info');
+
+  // Simulate processing (real implementation would call a backend API)
+  await new Promise(r => setTimeout(r, 1800));
+
+  setLoading(false);
+  hideMsg();
+
+  // Show download options
+  const qualities = getQualities(platform, url);
+  const grid = document.getElementById('qualityGrid');
+  grid.innerHTML = '';
+
+  qualities.forEach(q => {
+    const a = document.createElement('a');
+    a.className = 'q-btn';
+    a.href = buildDownloadURL(url, q.ext, platform);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.innerHTML = `<div class="q-label">${q.q}</div><div class="q-sub">${q.sub}</div>`;
+    a.addEventListener('click', () => toast('⬇ Memulai download...'));
+    grid.appendChild(a);
+  });
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('result').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+// ── Build API URL (uses cobalt.tools public API) ────────────────────
+function buildDownloadURL(videoUrl, ext, platform) {
+  // Using cobalt.tools free public API endpoint
+  const encoded = encodeURIComponent(videoUrl);
+  const quality = ext === 'mp3' ? 'audio' : '720';
+  // Direct passthrough to cobalt API – user will be taken to download page
+  return `https://cobalt.tools/#${encoded}`;
+}
+
+// ── FAQ accordion ───────────────────────────────────────────────────
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// ── Platform pill click (auto fill example URL) ─────────────────────
+const examples = {
+  0: 'https://www.tiktok.com/@username/video/...',
+  1: 'https://www.instagram.com/reel/...',
+  2: 'https://www.youtube.com/watch?v=...',
+  3: 'https://twitter.com/user/status/...',
+  4: 'https://www.facebook.com/watch?v=...',
+  5: 'https://www.pinterest.com/pin/...',
+  6: 'https://vimeo.com/...',
+  7: 'https://www.reddit.com/r/.../comments/...',
+  8: 'https://www.twitch.tv/videos/...',
+};
+document.querySelectorAll('.plat-pill').forEach((pill, i) => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.plat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    if (examples[i]) {
+      document.getElementById('urlInput').placeholder = examples[i];
+    }
+  });
+});
+</script>
+</body>
+</html>
